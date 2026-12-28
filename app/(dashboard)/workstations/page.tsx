@@ -1,15 +1,17 @@
 import { createClient } from '@/lib/supabase/server'
 import { WorkstationsClient } from './workstations-client'
 import { redirect } from 'next/navigation'
+import { getAuthUser } from '@/lib/auth-user'
 import { getBusinessForUser } from '@/lib/business'
 
 export default async function WorkstationsPage() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getAuthUser()
   if (!user) redirect('/login')
 
   const business = await getBusinessForUser(user.id)
-  if (!business) return <div className="p-8">Aucune entreprise trouvée.</div>
+  if (!business) redirect('/onboarding')
+
+  const supabase = await createClient()
 
   const { data: workstations } = await supabase
     .from('workstations')
