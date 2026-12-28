@@ -6,6 +6,7 @@ import { Header } from '@/components/layout/header'
 import { Button } from '@/components/ui/button'
 import { Plus, FileText, Download, CreditCard, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react'
 import { useRouter } from 'next/navigation'
+import { generateInvoiceNumber } from './actions'
 
 interface Invoice {
   id: string
@@ -42,10 +43,8 @@ export function InvoicesClient({ initialInvoices, quotes, clients, businessId }:
       return
     }
 
-    // Generate gapless number
-    const count = invoices.length + 1
-    const year = new Date().getFullYear()
-    const invNumber = `FAC-${year}-${String(count).padStart(5, '0')}`
+    // Generate gapless number (server-side, atomique par année)
+    const invNumber = await generateInvoiceNumber({ businessId, type: 'invoice' })
 
     const subtotal = quote.total_amount / 1.2 // Assuming 20% VAT
     const taxAmount = quote.total_amount - subtotal
@@ -116,9 +115,7 @@ export function InvoicesClient({ initialInvoices, quotes, clients, businessId }:
 
   // Issue Credit Note (Avoir)
   async function issueCreditNote(inv: Invoice) {
-    const count = invoices.length + 1
-    const year = new Date().getFullYear()
-    const avNumber = `AV-${year}-${String(count).padStart(5, '0')}`
+    const avNumber = await generateInvoiceNumber({ businessId, type: 'credit_note' })
 
     const { data: credit, error } = await (supabase.from('invoices') as any).insert({
       business_id: businessId,

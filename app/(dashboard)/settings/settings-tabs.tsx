@@ -119,6 +119,7 @@ export function SettingsTabs({ business: initial, services: initServices, employ
   const [logoError, setLogoError] = useState('')
 
   async function uploadLogo(file: File) {
+    if (!isBusinessOwner) return
     setLogoError('')
     setLogoUploading(true)
     try {
@@ -140,6 +141,7 @@ export function SettingsTabs({ business: initial, services: initServices, employ
   }
 
   async function removeLogo() {
+    if (!isBusinessOwner) return
     setLogoError('')
     setLogoUploading(true)
     try {
@@ -263,9 +265,9 @@ export function SettingsTabs({ business: initial, services: initServices, employ
       wa_template_thankyou: biz.wa_template_thankyou,
       wa_template_reactivation: biz.wa_template_reactivation,
       wa_template_birthday: biz.wa_template_birthday,
-      wa_template_language: biz.wa_template_language ?? 'en',
+      wa_template_language: biz.wa_template_language ?? 'fr',
       brand_color: biz.brand_color || '#2D2926',
-      notification_language: biz.notification_language ?? 'en',
+      notification_language: biz.notification_language ?? 'fr',
     }).eq('id', biz.id)
     setSaving(false); setSaved(true); setTimeout(() => setSaved(false), 2000)
     router.refresh()
@@ -601,16 +603,23 @@ export function SettingsTabs({ business: initial, services: initServices, employ
                 <div className="w-16 h-16 rounded-lg border border-gray-200 bg-white flex items-center justify-center overflow-hidden">
                   <img src={logoUrl} alt="Business logo" style={{ width: 52, height: 52, objectFit: 'contain' }} />
                 </div>
-                <button
-                  onClick={removeLogo}
-                  disabled={logoUploading}
-                  className="text-sm text-red-500 hover:text-red-700 font-medium disabled:opacity-50"
-                >
-                  {logoUploading ? t('general.logoRemoving') : t('general.logoRemove')}
-                </button>
+                {isBusinessOwner ? (
+                  <button
+                    onClick={removeLogo}
+                    disabled={logoUploading}
+                    className="text-sm text-red-500 hover:text-red-700 font-medium disabled:opacity-50"
+                  >
+                    {logoUploading ? t('general.logoRemoving') : t('general.logoRemove')}
+                  </button>
+                ) : (
+                  <div className="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed rounded-lg cursor-not-allowed transition-colors opacity-50 bg-gray-50">
+                    <span className="text-sm text-gray-500">{t('general.logoUpload')}</span>
+                    <span className="text-xs text-gray-400 mt-1">{t('general.logoFormats')}</span>
+                  </div>
+                )}
               </div>
             ) : (
-              <label className={`flex flex-col items-center justify-center w-full h-24 border-2 border-dashed rounded-lg cursor-pointer transition-colors ${logoUploading ? 'opacity-50 pointer-events-none' : 'border-gray-200 hover:border-blue-400 bg-gray-50 hover:bg-blue-50'}`}>
+              <label className="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed rounded-lg cursor-pointer transition-colors">
                 <span className="text-sm text-gray-500">{logoUploading ? t('general.logoUploading') : t('general.logoUpload')}</span>
                 <span className="text-xs text-gray-400 mt-1">{t('general.logoFormats')}</span>
                 <input
@@ -629,22 +638,22 @@ export function SettingsTabs({ business: initial, services: initServices, employ
           <div className="pt-2">
             <label className="text-xs font-medium text-gray-500">{t('general.notificationLanguageLabel')}</label>
             <div className="flex gap-2 mt-1">
-              {(['en', 'es', 'pt'] as const).map((lang) => (
+              {['fr'].map((lang) => (
                 <button
                   key={lang}
                   type="button"
-                  onClick={() => setBiz((b) => ({ ...b, notification_language: lang }))}
+                  onClick={() => { if (isBusinessOwner) setBiz((b) => ({ ...b, notification_language: lang })) }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
-                    (biz.notification_language ?? 'en') === lang
+                    (biz.notification_language ?? 'fr') === lang
                       ? 'bg-green-600 text-white border-green-600'
                       : 'bg-white text-gray-600 border-gray-200 hover:border-green-400'
                   }`}
                 >
-                  {lang === 'en' ? 'English' : lang === 'es' ? 'Español' : 'Português'}
+                  {lang === 'fr' ? 'Français' : lang}
                 </button>
               ))}
             </div>
-            <p className="text-xs text-gray-400 mt-1">{t('general.notificationLanguageHint')}</p>
+            <p className="text-xs text-gray-500 mt-1">{t('general.notificationLanguageHint')}</p>
           </div>
           <div className="pt-2">
             <div className="text-xs font-medium text-gray-500 mb-1">{t('general.bookingUrlLabel')}</div>
