@@ -186,7 +186,8 @@ export function NewQuoteClient({
   }
 
   const subtotal = lines.reduce((sum, l) => sum + l.total_price, 0)
-  const tax = subtotal * 0.2 // 20% TVA
+  const DEFAULT_TAX_RATE = 0.2 // 20 % TVA France — à rendre configurable par entreprise
+  const tax = subtotal * DEFAULT_TAX_RATE
   const total = subtotal + tax
 
   async function handleCreate() {
