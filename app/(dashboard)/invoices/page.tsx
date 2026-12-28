@@ -2,19 +2,21 @@ import { createClient } from '@/lib/supabase/server'
 import { Header } from '@/components/layout/header'
 import { redirect } from 'next/navigation'
 import { InvoicesClient } from './invoices-client'
+import { getAuthUser } from '@/lib/auth-user'
+import { getBusinessForUser } from '@/lib/business'
 
 // Called by Next.js App Router for route /invoices.
-// No existing file serves this specific Phase 2 invoicing dashboard.
 // Reads public.invoices, public.quotes, public.clients, public.invoice_lines, public.payments.
-// User instruction: "utilise superpowers pour planifier, implementer et faire revue de code et skill playright pour tester en direct dans le navigateur pour developper ce ci: Phase 2 : facturation conforme et acompte"
 
 export default async function InvoicesPage() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getAuthUser()
   if (!user) redirect('/login')
 
-  const { data: business } = await supabase.from('businesses').select('id').eq('owner_id', user.id).maybeSingle()
+  // Check business access (owner OR employee)
+  const business = await getBusinessForUser(user.id)
   if (!business) redirect('/onboarding')
+
+  const supabase = await createClient()
 
   const [{ data: invoices }, { data: quotes }, { data: clients }] = await Promise.all([
     supabase
