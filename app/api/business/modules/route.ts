@@ -1,13 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { MODULES, ModuleKey } from '@/lib/modules'
+import { getAuthUser } from '@/lib/auth-user'
+import { getBusinessForUser } from '@/lib/business'
 
 const VALID_MODULES = Object.keys(MODULES) as ModuleKey[]
 
 export async function PATCH(req: NextRequest) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getAuthUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
+  // Seuls les propriétaires peuvent modifier les modules activés
+  const business = await getBusinessForUser(user.id)
+  if (!business || !('isOwner' in business && business.isOwner === true)) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  }
 
   const body = await req.json() as { enabled_modules?: unknown }
 
@@ -22,7 +30,7 @@ export async function PATCH(req: NextRequest) {
   const { error } = await supabase
     .from('businesses')
     .update({ enabled_modules: modules })
-    .eq('owner_id', user.id)
+    .eq('id', business.id)
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 

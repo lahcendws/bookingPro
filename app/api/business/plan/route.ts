@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { z } from 'zod'
+import { getAuthUser } from '@/lib/auth-user'
+import { getBusinessForUser } from '@/lib/business'
 
 const PlanSelectionSchema = z.object({
   planSlug: z.enum(['free', 'pro', 'business', 'enterprise']),
@@ -10,8 +12,14 @@ const PlanSelectionSchema = z.object({
 
 export async function POST(req: NextRequest) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getAuthUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
+  // Seuls les propriétaires peuvent changer de plan
+  const business = await getBusinessForUser(user.id)
+  if (!business || !('isOwner' in business && business.isOwner === true)) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  }
 
   let body: unknown
   try {
@@ -38,17 +46,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Plan not found' }, { status: 404 })
   }
 
-  // Find user's business
-  const { data: biz, error: bizErr } = await supabase
-    .from('businesses')
-    .select('id, owner_id')
-    .eq('owner_id', user.id)
-    .single()
-
-  if (bizErr || !biz) {
-    return NextResponse.json({ error: 'Business not found' }, { status: 404 })
-  }
-
   // Calculate 14-day trial ends at if requested and plan is paid
   let trialEndsAt: string | null = null
   let subscriptionStatus = 'active'
@@ -73,7 +70,7 @@ export async function POST(req: NextRequest) {
       subscription_status: subscriptionStatus,
       trial_ends_at: trialEndsAt,
     })
-    .eq('id', biz.id)
+    .eq('id', business.id)
 
   if (updateErr) {
     return NextResponse.json({ error: updateErr.message }, { status: 500 })
