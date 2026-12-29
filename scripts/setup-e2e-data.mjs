@@ -64,8 +64,8 @@ const supabase = createClient(supabaseUrl, serviceRoleKey)
 // UUID historiques utilisÃ©s dans le fichier SQL seed.
 // Si les comptes existent dÃ©jÃ  avec d'autres UUID, le script adapte le SQL
 // avec les UUID rÃ©ellement retournÃ©s par Supabase Auth.
-const OWNER_UUID = 'e4c45cd5-ffe4-4c2f-aa27-91e9ef6788ab'
-const EMPLOYEE_UUID = '7ae3a5d2-5340-48a0-be08-6ca61303f4ca'
+const OWNER_UUID = '38d54b31-2904-497f-bbac-17656e6ab6a3'
+const EMPLOYEE_UUID = '61636a96-5716-4d72-8000-fa5eddd8ae31'
 
 // -----------------------------------------------------------------------------
 // CrÃ©er OU mettre Ã  jour un utilisateur E2E (nom de fonction conservÃ©)

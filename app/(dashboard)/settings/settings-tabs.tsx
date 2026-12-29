@@ -186,6 +186,7 @@ export function SettingsTabs({ business: initial, services: initServices, employ
   }
 
   async function saveWorkingHours() {
+    if (!isBusinessOwner) return
     const validationError = findBreakValidationError(hours)
     if (validationError) {
       setHoursValidationError(validationError)
@@ -243,6 +244,7 @@ export function SettingsTabs({ business: initial, services: initServices, employ
   }
 
   async function saveBusiness() {
+    if (!isBusinessOwner) return
     if (slugError) return
     setSaving(true)
     const cleanSlug = biz.slug.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || initial.slug
@@ -274,6 +276,7 @@ export function SettingsTabs({ business: initial, services: initServices, employ
   }
 
   async function saveService() {
+    if (!isBusinessOwner) return
     if (!svcForm.name || svcForm.price == null) return
     const svcName = clean(svcForm.name, 100)
     if (!svcName) return
@@ -296,6 +299,7 @@ export function SettingsTabs({ business: initial, services: initServices, employ
   }
 
   async function deleteService(id: string) {
+    if (!isBusinessOwner) return
     await supabase.from('services').delete().eq('id', id)
     setServices((prev) => prev.filter((s) => s.id !== id))
     setConfirmDeleteSvcId(null)
@@ -516,13 +520,15 @@ export function SettingsTabs({ business: initial, services: initServices, employ
                 <label className="text-xs font-medium text-gray-500">{label}</label>
                 <input type={type} value={(biz[key] as string) ?? ''}
                   onChange={(e) => setBiz((b) => ({ ...b, [key]: e.target.value }))}
-                  className="w-full mt-1 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  disabled={!isBusinessOwner}
+                  className={`w-full mt-1 border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${!isBusinessOwner ? 'bg-gray-100 text-gray-500 border-gray-200 cursor-not-allowed' : 'border-gray-200 focus:ring-blue-500'}`} />
               </div>
             ))}
             <div>
               <label className="text-xs font-medium text-gray-500">{t('general.fields.timezone')}</label>
               <select value={biz.timezone ?? 'UTC'} onChange={(e) => setBiz((b) => ({ ...b, timezone: e.target.value }))}
-                className="w-full mt-1 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                disabled={!isBusinessOwner}
+                className={`w-full mt-1 border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${!isBusinessOwner ? 'bg-gray-100 text-gray-500 border-gray-200 cursor-not-allowed' : 'border-gray-200 focus:ring-blue-500'}`}>
                 {TIMEZONES.map((tz) => (
                   <option key={tz.value} value={tz.value}>{tz.label}</option>
                 ))}
@@ -535,7 +541,8 @@ export function SettingsTabs({ business: initial, services: initServices, employ
                   if (e.target.value !== 'other') setBiz((b) => ({ ...b, currency: e.target.value }))
                   else setBiz((b) => ({ ...b, currency: '' }))
                 }}
-                className="w-full mt-1 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                disabled={!isBusinessOwner}
+                className={`w-full mt-1 border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${!isBusinessOwner ? 'bg-gray-100 text-gray-500 border-gray-200 cursor-not-allowed' : 'border-gray-200 focus:ring-blue-500'}`}>
                 {CURRENCIES.map((c) => (
                   <option key={c.value} value={c.value}>{c.label}</option>
                 ))}
@@ -545,9 +552,10 @@ export function SettingsTabs({ business: initial, services: initServices, employ
                   type="text"
                   value={biz.currency ?? ''}
                   onChange={(e) => setBiz((b) => ({ ...b, currency: e.target.value.toUpperCase() }))}
+                  disabled={!isBusinessOwner}
                   placeholder="e.g. SGD"
                   maxLength={10}
-                  className="w-full mt-2 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className={`w-full mt-2 border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${!isBusinessOwner ? 'bg-gray-100 text-gray-500 border-gray-200 cursor-not-allowed' : 'border-gray-200 focus:ring-blue-500'}`}
                 />
               )}
             </div>
@@ -555,7 +563,8 @@ export function SettingsTabs({ business: initial, services: initServices, employ
           <div className="pt-2">
             <label className="text-xs font-medium text-gray-500">{t('general.typeLabel')}</label>
             <select value={biz.type ?? ''} onChange={(e) => setBiz((b) => ({ ...b, type: e.target.value }))}
-              className="w-full mt-1 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              disabled={!isBusinessOwner}
+              className={`w-full mt-1 border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${!isBusinessOwner ? 'bg-gray-100 text-gray-500 border-gray-200 cursor-not-allowed' : 'border-gray-200 focus:ring-blue-500'}`}>
               <option value="">{t('general.typeDefault')}</option>
               {(['salon', 'barbershop', 'auto_repair', 'cafe', 'dental', 'fitness', 'massage', 'other'] as const).map((tp) => (
                 <option key={tp} value={tp}>{t(`general.types.${tp}`)}</option>
@@ -570,7 +579,8 @@ export function SettingsTabs({ business: initial, services: initServices, employ
                 setBiz((b) => ({ ...b, slug: converted }))
                 setSlugError(/[^a-z0-9-]/.test(converted) ? t('general.slugError') : '')
               }}
-              className={`w-full mt-1 border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 ${slugError ? 'border-red-400 focus:ring-red-400' : 'border-gray-200 focus:ring-blue-500'}`} />
+              disabled={!isBusinessOwner}
+              className={`w-full mt-1 border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 ${slugError ? 'border-red-400 focus:ring-red-400' : 'border-gray-200 focus:ring-blue-500'} ${!isBusinessOwner ? 'bg-gray-100 text-gray-500 border-gray-200 cursor-not-allowed' : ''}`} />
             {slugError
               ? <p className="text-xs text-red-500 mt-1">{slugError}</p>
               : <p className="text-xs text-gray-400 mt-1">{t('general.slugHint')}</p>}
@@ -662,7 +672,7 @@ export function SettingsTabs({ business: initial, services: initServices, employ
             </div>
           </div>
           <div className="flex items-center gap-3 pt-2">
-            <Button onClick={saveBusiness} disabled={saving || !!slugError}>
+            <Button onClick={saveBusiness} disabled={saving || !!slugError || !isBusinessOwner}>
               {saving ? t('general.saving') : saved ? <><Check className="w-4 h-4 mr-1" />{t('general.saved')}</> : t('general.saveButton')}
             </Button>
             <Badge variant="outline">{t('general.planLabel')} {biz.plan}</Badge>
@@ -684,6 +694,7 @@ export function SettingsTabs({ business: initial, services: initServices, employ
                       type="checkbox"
                       checked={day.is_open}
                       onChange={(e) => updateDay(dow, { is_open: e.target.checked })}
+                      disabled={!isBusinessOwner}
                       className="sr-only"
                     />
                     <div className={`w-9 h-5 rounded-full transition-colors relative ${day.is_open ? 'bg-blue-600' : 'bg-gray-200'}`}>
@@ -699,7 +710,8 @@ export function SettingsTabs({ business: initial, services: initServices, employ
                       <select
                         value={day.open_time}
                         onChange={(e) => updateDay(dow, { open_time: e.target.value })}
-                        className="border border-gray-200 rounded-lg px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        disabled={!isBusinessOwner}
+                        className={`border rounded-lg px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${!isBusinessOwner ? 'bg-gray-100 text-gray-500 border-gray-200 cursor-not-allowed' : 'border-gray-200 focus:ring-blue-500'}`}
                       >
                         {TIME_OPTIONS.map((opt) => <option key={opt} value={opt}>{opt}</option>)}
                       </select>
@@ -707,7 +719,8 @@ export function SettingsTabs({ business: initial, services: initServices, employ
                       <select
                         value={day.close_time}
                         onChange={(e) => updateDay(dow, { close_time: e.target.value })}
-                        className="border border-gray-200 rounded-lg px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        disabled={!isBusinessOwner}
+                        className={`border rounded-lg px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${!isBusinessOwner ? 'bg-gray-100 text-gray-500 border-gray-200 cursor-not-allowed' : 'border-gray-200 focus:ring-blue-500'}`}
                       >
                         {TIME_OPTIONS.map((opt) => <option key={opt} value={opt}>{opt}</option>)}
                       </select>
@@ -725,6 +738,7 @@ export function SettingsTabs({ business: initial, services: initServices, employ
                           onChange={(e) => updateDay(dow, e.target.checked
                             ? { break_start: day.open_time, break_end: day.close_time }
                             : { break_start: null, break_end: null })}
+                          disabled={!isBusinessOwner}
                           className="sr-only"
                         />
                         <div className={`w-9 h-5 rounded-full transition-colors relative ${day.break_start && day.break_end ? 'bg-blue-600' : 'bg-gray-200'}`}>
@@ -738,7 +752,8 @@ export function SettingsTabs({ business: initial, services: initServices, employ
                           <select
                             value={day.break_start}
                             onChange={(e) => updateDay(dow, { break_start: e.target.value })}
-                            className="border border-gray-200 rounded-lg px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            disabled={!isBusinessOwner}
+                            className={`border rounded-lg px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${!isBusinessOwner ? 'bg-gray-100 text-gray-500 border-gray-200 cursor-not-allowed' : 'border-gray-200 focus:ring-blue-500'}`}
                           >
                             {TIME_OPTIONS.map((opt) => <option key={opt} value={opt}>{opt}</option>)}
                           </select>
@@ -746,7 +761,8 @@ export function SettingsTabs({ business: initial, services: initServices, employ
                           <select
                             value={day.break_end}
                             onChange={(e) => updateDay(dow, { break_end: e.target.value })}
-                            className="border border-gray-200 rounded-lg px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            disabled={!isBusinessOwner}
+                            className={`border rounded-lg px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${!isBusinessOwner ? 'bg-gray-100 text-gray-500 border-gray-200 cursor-not-allowed' : 'border-gray-200 focus:ring-blue-500'}`}
                           >
                             {TIME_OPTIONS.map((opt) => <option key={opt} value={opt}>{opt}</option>)}
                           </select>
@@ -759,7 +775,7 @@ export function SettingsTabs({ business: initial, services: initServices, employ
             })}
           </div>
           <div className="mt-5 flex items-center gap-3">
-            <Button onClick={saveWorkingHours} disabled={savingHours}>
+            <Button onClick={saveWorkingHours} disabled={savingHours || !isBusinessOwner}>
               {savingHours ? t('workingHours.saving') : savedHours ? <><Check className="w-4 h-4 mr-1" />{t('workingHours.saved')}</> : t('workingHours.saveButton')}
             </Button>
             {hoursValidationError && <p className="text-xs text-red-500">{hoursValidationError}</p>}
@@ -804,13 +820,19 @@ export function SettingsTabs({ business: initial, services: initServices, employ
                         {confirmDeleteSvcId === s.id ? (
                           <div className="flex justify-end items-center gap-2">
                             <span className="text-xs text-gray-500">{t('services.deleteConfirm')}</span>
-                            <button onClick={() => deleteService(s.id)} className="px-2 py-1 text-xs bg-red-500 text-white rounded hover:bg-red-600">{t('services.deleteYes')}</button>
+                            {isBusinessOwner && (
+                              <button onClick={() => deleteService(s.id)} className="px-2 py-1 text-xs bg-red-500 text-white rounded hover:bg-red-600">{t('services.deleteYes')}</button>
+                            )}
                             <button onClick={() => setConfirmDeleteSvcId(null)} className="px-2 py-1 text-xs border border-gray-300 rounded hover:bg-gray-50">{t('services.deleteNo')}</button>
                           </div>
                         ) : (
                           <div className="flex justify-end gap-1">
-                            <button onClick={() => { setSvcForm(s); setEditingSvc(s.id) }} className="p-1.5 hover:bg-gray-100 rounded"><Pencil className="w-3.5 h-3.5 text-gray-500" /></button>
-                            <button onClick={() => setConfirmDeleteSvcId(s.id)} className="p-1.5 hover:bg-red-50 rounded"><Trash2 className="w-3.5 h-3.5 text-red-400" /></button>
+                            {isBusinessOwner && (
+                              <>
+                                <button onClick={() => { setSvcForm(s); setEditingSvc(s.id) }} className="p-1.5 hover:bg-gray-100 rounded"><Pencil className="w-3.5 h-3.5 text-gray-500" /></button>
+                                <button onClick={() => setConfirmDeleteSvcId(s.id)} className="p-1.5 hover:bg-red-50 rounded"><Trash2 className="w-3.5 h-3.5 text-red-400" /></button>
+                              </>
+                            )}
                           </div>
                         )}
                       </td>
@@ -820,37 +842,39 @@ export function SettingsTabs({ business: initial, services: initServices, employ
               </table>
             )}
           </div>
-          <div className="bg-white rounded-xl border border-gray-200 p-5">
-            <h3 className="text-sm font-semibold text-gray-900 mb-4">{editingSvc ? t('services.editHeading') : t('services.addHeading')}</h3>
-            <div className="grid sm:grid-cols-2 gap-3">
-              {([
-                { key: 'name', label: t('services.fields.name'), type: 'text' },
-                { key: 'category', label: t('services.fields.category'), type: 'text' },
-                { key: 'price', label: t('services.fields.price'), type: 'number' },
-                { key: 'duration_min', label: t('services.fields.duration'), type: 'number' },
-              ] as { key: keyof Service; label: string; type: string }[]).map(({ key, label, type }) => (
-                <div key={key}>
-                  <label className="text-xs font-medium text-gray-500">{label}</label>
-                  <input type={type} value={(svcForm[key] as string | number) ?? ''}
-                    onChange={(e) => setSvcForm((f) => ({ ...f, [key]: type === 'number' ? Number(e.target.value) : e.target.value }))}
+          {isBusinessOwner && (
+            <div className="bg-white rounded-xl border border-gray-200 p-5">
+              <h3 className="text-sm font-semibold text-gray-900 mb-4">{editingSvc ? t('services.editHeading') : t('services.addHeading')}</h3>
+              <div className="grid sm:grid-cols-2 gap-3">
+                {([
+                  { key: 'name', label: t('services.fields.name'), type: 'text' },
+                  { key: 'category', label: t('services.fields.category'), type: 'text' },
+                  { key: 'price', label: t('services.fields.price'), type: 'number' },
+                  { key: 'duration_min', label: t('services.fields.duration'), type: 'number' },
+                ] as { key: keyof Service; label: string; type: string }[]).map(({ key, label, type }) => (
+                  <div key={key}>
+                    <label className="text-xs font-medium text-gray-500">{label}</label>
+                    <input type={type} value={(svcForm[key] as string | number) ?? ''}
+                      onChange={(e) => setSvcForm((f) => ({ ...f, [key]: type === 'number' ? Number(e.target.value) : e.target.value }))}
+                      className="w-full mt-1 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  </div>
+                ))}
+                <div>
+                  <label className="text-xs font-medium text-gray-500">{t('services.fields.capacity')}</label>
+                  <input type="number" min={1} value={(svcForm.capacity as number) ?? 1}
+                    onChange={(e) => setSvcForm((f) => ({ ...f, capacity: Math.max(1, Number(e.target.value)) }))}
                     className="w-full mt-1 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <p className="text-xs text-gray-400 mt-1">{t('services.capacityHint')}</p>
                 </div>
-              ))}
-              <div>
-                <label className="text-xs font-medium text-gray-500">{t('services.fields.capacity')}</label>
-                <input type="number" min={1} value={(svcForm.capacity as number) ?? 1}
-                  onChange={(e) => setSvcForm((f) => ({ ...f, capacity: Math.max(1, Number(e.target.value)) }))}
-                  className="w-full mt-1 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                <p className="text-xs text-gray-400 mt-1">{t('services.capacityHint')}</p>
+              </div>
+              <div className="flex gap-2 mt-4">
+                {editingSvc && <Button variant="outline" onClick={() => { setSvcForm({}); setEditingSvc(null) }}>{t('services.cancelButton')}</Button>}
+                <Button onClick={saveService} disabled={!svcForm.name}>
+                  <Plus className="w-4 h-4 mr-1" />{editingSvc ? t('services.updateButton') : t('services.addButton')}
+                </Button>
               </div>
             </div>
-            <div className="flex gap-2 mt-4">
-              {editingSvc && <Button variant="outline" onClick={() => { setSvcForm({}); setEditingSvc(null) }}>{t('services.cancelButton')}</Button>}
-              <Button onClick={saveService} disabled={!svcForm.name}>
-                <Plus className="w-4 h-4 mr-1" />{editingSvc ? t('services.updateButton') : t('services.addButton')}
-              </Button>
-            </div>
-          </div>
+          )}
         </div>
       )}
 
